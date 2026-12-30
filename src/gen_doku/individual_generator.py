@@ -15,7 +15,7 @@ class IndividualGenerator:
     def generate_individual(self) -> Individual:
         """
         Genera un individuo completo a partir del Sudoku original.
-        Es imprescindible que las pistas originales permanezcan en sus posiciones.
+        Las pistas originales permanecen en sus posiciones.
         """
 
         individual = []
