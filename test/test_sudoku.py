@@ -1,4 +1,3 @@
-
 import pytest
 
 from src.gen_doku.sudoku import Sudoku

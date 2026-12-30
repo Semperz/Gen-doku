@@ -1,4 +1,3 @@
-
 import random
 
 from src.gen_doku.sudoku import Sudoku
@@ -47,15 +46,8 @@ def test_does_not_modify_original_puzzle(valid_puzzle):
 def test_generation_is_reproducible(valid_puzzle):
     sudoku = Sudoku(valid_puzzle)
 
-    generator_1 = IndividualGenerator(
-        sudoku,
-        rng=random.Random(42)
-    )
-
-    generator_2 = IndividualGenerator(
-        sudoku,
-        rng=random.Random(42)
-    )
+    generator_1 = IndividualGenerator(sudoku, rng=random.Random(42))
+    generator_2 = IndividualGenerator(sudoku, rng=random.Random(42))
 
     individual_1 = generator_1.generate_individual()
     individual_2 = generator_2.generate_individual()
