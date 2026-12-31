@@ -1,3 +1,4 @@
+import random
 from src.gen_doku.sudoku import Sudoku
 from src.gen_doku.individual_generator import IndividualGenerator, Individual
 
@@ -10,12 +11,14 @@ class GeneticAlgorithm:
     # Puntación a maximizar: 9 filas + 9 columnas + 9 bloques = 27 unidades * 8 conflictos posibles por unidad = 216
     MAX_FITNESS = 216
 
-    def __init__(self, sudoku: Sudoku, population_size: int = 100):
+    def __init__(self, sudoku: Sudoku, population_size: int = 100,  rng: random.Random | None = None) -> None:
         if population_size <= 0:
             raise ValueError("El tamaño de la población debe ser mayor que cero.")
         self._sudoku = sudoku
         self._population_size = population_size
-        self._individual_generator = IndividualGenerator(sudoku)
+         # Generador de números aleatorios
+        self._rng = rng if rng is not None else random.Random()
+        self._individual_generator = IndividualGenerator(sudoku, self._rng)
 
     def generate_initial_population(self) -> Population:
         """
@@ -73,3 +76,49 @@ class GeneticAlgorithm:
             for value in row:
                 if (not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= 9):
                     raise ValueError("Los valores del individuo deben ser enteros entre 1 y 9.")
+
+    def tournament_selection(
+    self,
+    population: Population,
+    tournament_size: int = 3
+    ) -> Individual:
+        """
+        Selecciona un individuo mediante selección por torneo.
+
+        Se seleccionan varios individuos aleatorios y gana
+        aquel que tenga el fitness más alto.
+        """
+
+        if not population:
+            raise ValueError("La población no puede estar vacía.")
+
+        if tournament_size <= 0:
+            raise ValueError("El tamaño del torneo debe ser mayor que cero.")
+
+        if tournament_size > len(population):
+            raise ValueError("El tamaño del torneo no puede superar la población.")
+
+        # Seleccionar individuos aleatorios sin repetir dentro del torneo.
+        tournament = self._rng.sample(population, k=tournament_size)
+
+        # Devolver el individuo con mayor fitness.
+        return max(tournament, key=self.calculate_fitness)
+
+    
+    def select_parents(
+    self,
+    population: Population,
+    parents_size: int = 40,
+    tournament_size: int = 3
+    ) -> Population:
+        """
+        Selecciona los padres mediante selección por torneo.
+        """
+
+        if parents_size <= 0:
+            raise ValueError("El número de padres debe ser mayor que cero.")
+
+        return [
+            self.tournament_selection(population, tournament_size)
+            for _ in range(parents_size)
+        ]

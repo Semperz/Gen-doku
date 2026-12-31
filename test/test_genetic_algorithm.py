@@ -58,3 +58,76 @@ def test_rejects_incorrect_individual_dimensions(genetic_algorithm):
 
     with pytest.raises(ValueError):
         genetic_algorithm.calculate_fitness(invalid_individual)
+
+# Comprueba que la selección por torneo devuelve un individuo perteneciente a la población.
+def test_tournament_selection_returns_an_individual(genetic_algorithm, solved_individual):
+    population = [
+        solved_individual,
+        solved_individual.copy(),
+        solved_individual.copy()
+    ]
+
+    winner = genetic_algorithm.tournament_selection(population)
+
+    assert winner in population
+
+
+# Comprueba que el torneo selecciona al individuo con mayor fitness cuando participan todos los individuos.
+def test_tournament_selection_returns_best_individual(
+    genetic_algorithm,
+    solved_individual
+):
+    # Individuo correcto: tiene el fitness máximo de 216.
+    individual_1 = [row.copy() for row in solved_individual]
+
+    # Creamos una copia y provocamos un conflicto en una fila.
+    individual_2 = [row.copy() for row in solved_individual]
+    individual_2[0][0] = individual_2[0][1]
+
+    # Creamos otra copia y provocamos otro conflicto.
+    individual_3 = [row.copy() for row in solved_individual]
+    individual_3[0][0] = individual_3[0][2]
+
+    population = [individual_1, individual_2, individual_3]
+
+    winner = genetic_algorithm.tournament_selection(
+        population,
+        tournament_size=3
+    )
+
+    assert winner is individual_1
+
+# Comprueba que la selección por torneo rechaza una población vacía.
+def test_tournament_selection_rejects_empty_population(genetic_algorithm):
+    with pytest.raises(ValueError):
+        genetic_algorithm.tournament_selection([])
+
+
+# Comprueba que la selección por torneo rechaza tamaños de torneo iguales o inferiores a cero.
+@pytest.mark.parametrize("tournament_size", [0, -1])
+def test_tournament_selection_rejects_invalid_tournament_size(
+    genetic_algorithm,
+    solved_individual,
+    tournament_size
+):
+    population = [solved_individual]
+
+    with pytest.raises(ValueError):
+        genetic_algorithm.tournament_selection(
+            population,
+            tournament_size=tournament_size
+        )
+
+
+# Comprueba que la selección por torneo rechaza un tamaño superior al número de individuos de la población.
+def test_tournament_selection_rejects_tournament_larger_than_population(
+    genetic_algorithm,
+    solved_individual
+):
+    population = [solved_individual]
+
+    with pytest.raises(ValueError):
+        genetic_algorithm.tournament_selection(
+            population,
+            tournament_size=2
+        )
