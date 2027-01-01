@@ -77,6 +77,10 @@ class GeneticAlgorithm:
                 if (not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= 9):
                     raise ValueError("Los valores del individuo deben ser enteros entre 1 y 9.")
 
+    '''
+        SELECCIÓN DE INDIVIDUOS
+    '''
+
     def tournament_selection(
     self,
     population: Population,
@@ -123,6 +127,10 @@ class GeneticAlgorithm:
             for _ in range(parents_size)
         ]
 
+    '''
+        CRUCE DE INDIVIDUOS
+    '''
+
     def crossover(
     self,
     parent1: Individual,
@@ -153,3 +161,55 @@ class GeneticAlgorithm:
                 child2.append(parent1[row].copy())
 
         return child1, child2
+
+    '''
+        MUTACIÓN DE INDIVIDUOS
+    '''
+
+    def mutate(
+        self,
+        individual: Individual,
+        mutation_rate: float = 0.1
+    ) -> Individual:
+        """
+        Realiza una mutación mediante intercambio de dos posiciones
+        vacías dentro de una misma fila.
+
+        Cada fila tiene una probabilidad mutation_rate de mutar.
+        Las pistas originales del Sudoku permanecen intactas.
+        """
+
+        self._validate_individual(individual)
+
+        if not 0 <= mutation_rate <= 1:
+            raise ValueError("La tasa de mutación debe estar entre 0 y 1.")
+
+        # Crear una copia para no modificar el individuo original.
+        mutated = [row.copy() for row in individual]
+
+        # Recorrer las filas del individuo.
+        for row in range(Sudoku.SIZE):
+
+            # Comprobar si esta fila va a mutar.
+            if self._rng.random() < mutation_rate:
+
+                # Obtener las posiciones vacías del Sudoku original.
+                empty_positions = [
+                    col
+                    for col in range(Sudoku.SIZE)
+                    if self._sudoku.puzzle[row][col] == Sudoku.EMPTY
+                ]
+
+                # Para intercambiar necesitamos al menos dos posiciones.
+                if len(empty_positions) >= 2:
+
+                    # Seleccionar dos posiciones diferentes.
+                    pos1, pos2 = self._rng.sample(empty_positions, k=2)
+
+                    # Intercambiar sus valores.
+                    mutated[row][pos1], mutated[row][pos2] = (
+                        mutated[row][pos2],
+                        mutated[row][pos1]
+                    )
+
+        return mutated
