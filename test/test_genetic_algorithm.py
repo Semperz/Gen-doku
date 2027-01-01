@@ -59,6 +59,10 @@ def test_rejects_incorrect_individual_dimensions(genetic_algorithm):
     with pytest.raises(ValueError):
         genetic_algorithm.calculate_fitness(invalid_individual)
 
+'''
+TESTS DE LA SELECCIÓN 
+'''
+
 # Comprueba que la selección por torneo devuelve un individuo perteneciente a la población.
 def test_tournament_selection_returns_an_individual(genetic_algorithm, solved_individual):
     population = [
@@ -131,3 +135,75 @@ def test_tournament_selection_rejects_tournament_larger_than_population(
             population,
             tournament_size=2
         )
+
+'''
+    TESTS DE EL CRUCE DE PADRES
+'''
+
+# Comprueba que el cruce genera dos hijos.
+def test_crossover_returns_two_children(genetic_algorithm, solved_individual):
+    parent1 = [row.copy() for row in solved_individual]
+    parent2 = [row.copy() for row in solved_individual]
+
+    child1, child2 = genetic_algorithm.crossover(parent1, parent2)
+
+    assert len(child1) == 9
+    assert len(child2) == 9
+
+
+# Comprueba que cada fila de los hijos procede de uno de los dos padres.
+def test_crossover_inherits_rows_from_parents(genetic_algorithm, solved_individual):
+    parent1 = [row.copy() for row in solved_individual]
+    parent2 = [row.copy() for row in solved_individual]
+
+    child1, child2 = genetic_algorithm.crossover(parent1, parent2)
+
+    for row in range(9):
+        assert child1[row] == parent1[row] or child1[row] == parent2[row]
+        assert child2[row] == parent1[row] or child2[row] == parent2[row]
+
+
+# Comprueba que los hijos conservan filas válidas sin números repetidos.
+def test_crossover_preserves_valid_rows(genetic_algorithm, solved_individual):
+    parent1 = [row.copy() for row in solved_individual]
+    parent2 = [row.copy() for row in solved_individual]
+
+    child1, child2 = genetic_algorithm.crossover(parent1, parent2)
+
+    for child in [child1, child2]:
+        for row in child:
+            assert sorted(row) == list(range(1, 10))
+
+
+# Comprueba que el cruce no modifica los individuos padres.
+def test_crossover_does_not_modify_parents(genetic_algorithm, solved_individual):
+    parent1 = [row.copy() for row in solved_individual]
+    parent2 = [row.copy() for row in solved_individual]
+
+    original_parent1 = [row.copy() for row in parent1]
+    original_parent2 = [row.copy() for row in parent2]
+
+    genetic_algorithm.crossover(parent1, parent2)
+
+    assert parent1 == original_parent1
+    assert parent2 == original_parent2
+
+
+# Comprueba que el cruce rechaza individuos con dimensiones incorrectas.
+def test_crossover_rejects_invalid_dimensions(genetic_algorithm, solved_individual):
+    parent1 = [[1, 2, 3]]
+    parent2 = [row.copy() for row in solved_individual]
+
+    with pytest.raises(ValueError):
+        genetic_algorithm.crossover(parent1, parent2)
+
+
+# Comprueba que el cruce rechaza individuos con valores no válidos.
+def test_crossover_rejects_invalid_values(genetic_algorithm, solved_individual):
+    parent1 = [row.copy() for row in solved_individual]
+    parent2 = [row.copy() for row in solved_individual]
+
+    parent1[0][0] = 0
+
+    with pytest.raises(ValueError):
+        genetic_algorithm.crossover(parent1, parent2)
