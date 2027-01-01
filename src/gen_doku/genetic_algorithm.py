@@ -122,3 +122,34 @@ class GeneticAlgorithm:
             self.tournament_selection(population, tournament_size)
             for _ in range(parents_size)
         ]
+
+    def crossover(
+    self,
+    parent1: Individual,
+    parent2: Individual
+    ) -> tuple[Individual, Individual]:
+        """
+        Realiza un cruce uniforme por filas entre dos padres.
+
+        Cada fila del hijo se hereda aleatoriamente de uno
+        de los dos padres.
+
+        El segundo hijo recibe la fila del padre contrario.
+        """
+
+        self._validate_individual(parent1)
+        self._validate_individual(parent2)
+
+        child1 = []
+        child2 = []
+
+        for row in range(Sudoku.SIZE):
+
+            if self._rng.random() < 0.5:
+                child1.append(parent1[row].copy())
+                child2.append(parent2[row].copy())
+            else:
+                child1.append(parent2[row].copy())
+                child2.append(parent1[row].copy())
+
+        return child1, child2
