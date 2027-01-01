@@ -207,3 +207,90 @@ def test_crossover_rejects_invalid_values(genetic_algorithm, solved_individual):
 
     with pytest.raises(ValueError):
         genetic_algorithm.crossover(parent1, parent2)
+
+    '''
+        TESTS DE LA MUTACIÓN DE INDIVIDUOS
+    '''
+
+    # Comprueba que la mutación devuelve un individuo con 9 filas y 9 columnas.
+def test_mutation_returns_valid_dimensions(genetic_algorithm, solved_individual):
+    mutated = genetic_algorithm.mutate(solved_individual)
+
+    assert len(mutated) == 9
+
+    for row in mutated:
+        assert len(row) == 9
+
+
+# Comprueba que con una tasa de mutación de 0 el individuo no cambia.
+def test_mutation_rate_zero_does_not_change_individual(genetic_algorithm, solved_individual):
+    mutated = genetic_algorithm.mutate(solved_individual, mutation_rate=0)
+
+    assert mutated == solved_individual
+
+
+# Comprueba que la mutación conserva los números del 1 al 9 en cada fila.
+def test_mutation_preserves_valid_rows(genetic_algorithm, solved_individual):
+    mutated = genetic_algorithm.mutate(solved_individual, mutation_rate=1)
+
+    for row in mutated:
+        assert sorted(row) == list(range(1, 10))
+
+
+# Comprueba que la mutación no modifica las pistas originales del Sudoku.
+def test_mutation_preserves_original_clues(genetic_algorithm, solved_individual):
+    mutated = genetic_algorithm.mutate(solved_individual, mutation_rate=1)
+
+    original_puzzle = genetic_algorithm._sudoku.puzzle
+
+    for row in range(9):
+        for col in range(9):
+            if original_puzzle[row][col] != 0:
+                assert mutated[row][col] == original_puzzle[row][col]
+
+
+# Comprueba que la mutación no modifica el individuo original.
+def test_mutation_does_not_modify_original(genetic_algorithm, solved_individual):
+    original = [row.copy() for row in solved_individual]
+
+    genetic_algorithm.mutate(solved_individual, mutation_rate=1)
+
+    assert solved_individual == original
+
+
+# Comprueba que la mutación devuelve una copia independiente del individuo.
+def test_mutation_returns_independent_copy(genetic_algorithm, solved_individual):
+    mutated = genetic_algorithm.mutate(solved_individual, mutation_rate=0)
+
+    mutated[0][0] = 9 if mutated[0][0] != 9 else 8
+
+    assert mutated != solved_individual
+
+
+# Comprueba que se rechaza una tasa de mutación negativa.
+def test_mutation_rejects_negative_rate(genetic_algorithm, solved_individual):
+    with pytest.raises(ValueError):
+        genetic_algorithm.mutate(solved_individual, mutation_rate=-0.1)
+
+
+# Comprueba que se rechaza una tasa de mutación superior a 1.
+def test_mutation_rejects_rate_greater_than_one(genetic_algorithm, solved_individual):
+    with pytest.raises(ValueError):
+        genetic_algorithm.mutate(solved_individual, mutation_rate=1.1)
+
+
+# Comprueba que se rechaza un individuo con dimensiones incorrectas.
+def test_mutation_rejects_invalid_dimensions(genetic_algorithm):
+    invalid_individual = [[1, 2, 3]]
+
+    with pytest.raises(ValueError):
+        genetic_algorithm.mutate(invalid_individual)
+
+
+# Comprueba que se rechaza un individuo con valores no válidos.
+def test_mutation_rejects_invalid_values(genetic_algorithm, solved_individual):
+    invalid_individual = [row.copy() for row in solved_individual]
+    invalid_individual[0][0] = 0
+
+    with pytest.raises(ValueError):
+        genetic_algorithm.mutate(invalid_individual)
